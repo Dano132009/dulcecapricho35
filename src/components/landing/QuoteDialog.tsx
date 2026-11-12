@@ -14,7 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import {
   QUOTE_PRODUCTS,
-  estimateFrom,
+  estimateFor,
   formatUSD,
   whatsappLink,
   type ProductId,
@@ -24,21 +24,31 @@ type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   initialProduct?: ProductId;
+  initialItem?: string;
 };
 
-export function QuoteDialog({ open, onOpenChange, initialProduct = "pan" }: Props) {
+export function QuoteDialog({
+  open,
+  onOpenChange,
+  initialProduct = "pan",
+  initialItem,
+}: Props) {
   const [product, setProduct] = useState<ProductId>(initialProduct);
+  const [item, setItem] = useState<string | undefined>(initialItem);
   const [quantity, setQuantity] = useState(10);
   const [name, setName] = useState("");
   const [date, setDate] = useState("");
   const [notes, setNotes] = useState("");
 
   useEffect(() => {
-    if (open) setProduct(initialProduct);
-  }, [open, initialProduct]);
+    if (open) {
+      setProduct(initialProduct);
+      setItem(initialItem);
+    }
+  }, [open, initialProduct, initialItem]);
 
-  const estimate = estimateFrom(product, quantity);
-  const productLabel = QUOTE_PRODUCTS.find((p) => p.id === product)?.label ?? "";
+  const estimate = estimateFor({ product, item }, quantity);
+  const productLabel = item ?? QUOTE_PRODUCTS.find((p) => p.id === product)?.label ?? "";
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -79,7 +89,10 @@ export function QuoteDialog({ open, onOpenChange, initialProduct = "pan" }: Prop
                   key={p.id}
                   type="button"
                   aria-pressed={product === p.id}
-                  onClick={() => setProduct(p.id)}
+                  onClick={() => {
+                    setProduct(p.id);
+                    setItem(undefined);
+                  }}
                   className={cn(
                     "rounded-2xl border px-2 py-3 text-sm font-bold transition-colors",
                     product === p.id
