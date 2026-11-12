@@ -24,7 +24,7 @@ type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   initialProduct?: ProductId;
-  initialItem?: string;
+  initialItem?: string | undefined;
 };
 
 export function QuoteDialog({

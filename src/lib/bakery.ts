@@ -145,7 +145,7 @@ export function estimateFrom(product: ProductId, quantity: number): number | nul
  * precio confirmado, devuelve null (se cotiza a medida).
  */
 export function estimateFor(
-  selection: { product: ProductId; item?: string },
+  selection: { product: ProductId; item?: string | undefined },
   quantity: number,
 ): number | null {
   const menuItem = findMenuItem(selection.item);
