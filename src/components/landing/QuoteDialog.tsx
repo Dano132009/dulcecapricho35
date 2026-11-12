@@ -81,8 +81,14 @@ export function QuoteDialog({
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="grid gap-5">
+          {item && (
+            <p className="rounded-2xl bg-secondary px-4 py-3 text-sm font-bold text-berry">
+              Producto elegido: {item}
+            </p>
+          )}
+
           <fieldset>
-            <legend className="mb-2 text-sm font-bold text-foreground">Producto</legend>
+            <legend className="mb-2 text-sm font-bold text-foreground">Categoría</legend>
             <div className="grid grid-cols-3 gap-2">
               {QUOTE_PRODUCTS.map((p) => (
                 <button
