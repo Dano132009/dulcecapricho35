@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Business constants (contact info, prices, quote estimate) live in `src/lib/bakery.ts`; components read from there so one edit updates the whole site.
+- The landing page is one scrolling page (sections with hash anchors) because the brief asked for a single 6-section landing; legal pages are separate routes.

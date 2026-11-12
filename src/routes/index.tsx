@@ -1,23 +1,57 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { SiteHeader } from "@/components/landing/SiteHeader";
+import { Hero } from "@/components/landing/Hero";
+import { ProblemSolution } from "@/components/landing/ProblemSolution";
+import { Catalog } from "@/components/landing/Catalog";
+import { SocialProof } from "@/components/landing/SocialProof";
+import { Faq } from "@/components/landing/Faq";
+import { SiteFooter } from "@/components/landing/SiteFooter";
+import { QuoteDialog } from "@/components/landing/QuoteDialog";
+import type { ProductId } from "@/lib/bakery";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Dulces Caprichos | Pastelería con pan fresco y pasteles" },
+      {
+        name: "description",
+        content:
+          "Pan tradicional desde $0.15, pasteles para cumpleaños y empanadas recién hechas. Cotiza tu pedido en Dulces Caprichos.",
+      },
+      { property: "og:title", content: "Dulces Caprichos | Pastelería" },
+      {
+        property: "og:description",
+        content: "Si somos lo que comemos somos toda una delicia. Postres frescos y recién elaborados.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  const [quoteOpen, setQuoteOpen] = useState(false);
+  const [product, setProduct] = useState<ProductId>("pan");
+
+  const openQuote = (p: ProductId = "pan") => {
+    setProduct(p);
+    setQuoteOpen(true);
+  };
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen bg-background">
+      <SiteHeader onQuote={() => openQuote()} />
+      <main>
+        <Hero onQuote={() => openQuote()} />
+        <ProblemSolution />
+        <Catalog onQuote={openQuote} />
+        <SocialProof />
+        <Faq />
+      </main>
+      <SiteFooter onQuote={() => openQuote()} />
+      <QuoteDialog open={quoteOpen} onOpenChange={setQuoteOpen} initialProduct={product} />
     </div>
   );
 }
