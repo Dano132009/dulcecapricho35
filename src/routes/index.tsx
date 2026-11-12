@@ -34,9 +34,11 @@ export const Route = createFileRoute("/")({
 function Index() {
   const [quoteOpen, setQuoteOpen] = useState(false);
   const [product, setProduct] = useState<ProductId>("pan");
+  const [item, setItem] = useState<string | undefined>();
 
-  const openQuote = (p: ProductId = "pan") => {
+  const openQuote = (p: ProductId = "pan", itemName?: string) => {
     setProduct(p);
+    setItem(itemName);
     setQuoteOpen(true);
   };
 
@@ -51,7 +53,12 @@ function Index() {
         <Faq />
       </main>
       <SiteFooter onQuote={() => openQuote()} />
-      <QuoteDialog open={quoteOpen} onOpenChange={setQuoteOpen} initialProduct={product} />
+      <QuoteDialog
+        open={quoteOpen}
+        onOpenChange={setQuoteOpen}
+        initialProduct={product}
+        initialItem={item}
+      />
     </div>
   );
 }
