@@ -1,53 +1,36 @@
+import { useState } from "react";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import panImg from "@/assets/pan-tradicional.jpg";
-import pastelesImg from "@/assets/pasteles.jpg";
-import empanadasImg from "@/assets/empanadas.jpg";
-import type { ProductId } from "@/lib/bakery";
+import { MENU_ITEMS, type ProductId } from "@/lib/bakery";
+import { cn } from "@/lib/utils";
 
-const PRODUCTS: {
-  id: ProductId;
-  name: string;
-  text: string;
-  tag: string;
-  img: string;
-  alt: string;
-}[] = [
-  {
-    id: "pan",
-    name: "Pan tradicional",
-    text: "Fresco, suave y económico. Horneado cada mañana.",
-    tag: "Desde $0.15",
-    img: panImg,
-    alt: "Canasta con pan tradicional recién horneado",
-  },
-  {
-    id: "pasteles",
-    name: "Pasteles",
-    text: "Deliciosos y perfectos para cumpleaños y celebraciones.",
-    tag: "Por encargo",
-    img: pastelesImg,
-    alt: "Pastel de cumpleaños rosado con fresas y velas",
-  },
-  {
-    id: "empanadas",
-    name: "Empanadas",
-    text: "Recién hechas, sabrosas y a buen precio.",
-    tag: "Recién hechas",
-    img: empanadasImg,
-    alt: "Plato de empanadas doradas recién horneadas",
-  },
+const FILTERS: { id: "todos" | ProductId; label: string }[] = [
+  { id: "todos", label: "Todo" },
+  { id: "pan", label: "Panes" },
+  { id: "pasteles", label: "Pasteles" },
+  { id: "empanadas", label: "Empanadas" },
 ];
 
-export function Catalog({ onQuote }: { onQuote: (product: ProductId) => void }) {
+export function Catalog({
+  onQuote,
+}: {
+  onQuote: (product: ProductId, item?: string) => void;
+}) {
+  const [filter, setFilter] = useState<"todos" | ProductId>("todos");
+  const visible = MENU_ITEMS.filter(
+    (item) => filter === "todos" || item.category === filter,
+  );
+
   return (
     <section id="productos" className="py-24">
       <div className="mx-auto max-w-6xl px-5">
         <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
           <div className="max-w-xl">
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-primary">Catálogo</p>
+            <p className="text-sm font-bold uppercase tracking-[0.2em] text-primary">
+              Nuestro menú
+            </p>
             <h2 className="mt-3 text-4xl font-semibold text-berry sm:text-5xl">
-              Nuestros favoritos
+              Pan y pasteles para cada antojo
             </h2>
           </div>
           <p className="max-w-sm text-muted-foreground">
@@ -55,8 +38,38 @@ export function Catalog({ onQuote }: { onQuote: (product: ProductId) => void }) 
           </p>
         </div>
 
-        <div className="mt-12 grid gap-6 md:grid-cols-3">
-          {PRODUCTS.map((p) => (
+        <div
+          className="mt-9 flex flex-wrap gap-2"
+          role="group"
+          aria-label="Filtrar productos por categoría"
+        >
+          {FILTERS.map((f) => {
+            const count =
+              f.id === "todos"
+                ? MENU_ITEMS.length
+                : MENU_ITEMS.filter((i) => i.category === f.id).length;
+            return (
+              <button
+                key={f.id}
+                type="button"
+                aria-pressed={filter === f.id}
+                onClick={() => setFilter(f.id)}
+                className={cn(
+                  "rounded-full border px-5 py-2.5 text-sm font-extrabold transition-colors",
+                  filter === f.id
+                    ? "border-primary bg-secondary text-primary"
+                    : "border-border bg-card text-muted-foreground hover:border-primary-glow",
+                )}
+              >
+                {f.label}
+                <span className="ml-1.5 text-xs font-bold opacity-70">{count}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {visible.map((p) => (
             <article
               key={p.id}
               className="group flex flex-col overflow-hidden rounded-[2rem] border border-border bg-card shadow-soft transition-all hover:-translate-y-1.5 hover:shadow-elegant"
@@ -66,7 +79,7 @@ export function Catalog({ onQuote }: { onQuote: (product: ProductId) => void }) 
                   src={p.img}
                   alt={p.alt}
                   width={1024}
-                  height={1024}
+                  height={768}
                   loading="lazy"
                   className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
@@ -80,7 +93,7 @@ export function Catalog({ onQuote }: { onQuote: (product: ProductId) => void }) 
                 <Button
                   variant="soft"
                   className="mt-6 self-start"
-                  onClick={() => onQuote(p.id)}
+                  onClick={() => onQuote(p.category, p.name)}
                 >
                   Cotizar <ArrowRight />
                 </Button>
